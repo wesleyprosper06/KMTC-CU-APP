@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Register - KMTC Meru Christian Union{% endblock %}
+
+{% block page_title %}Join KMTC Meru Christian Union{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card glass fade-in-up">
+                <div class="card-header text-center bg-transparent border-0 pt-5">
+                    <div class="brand-logo mx-auto mb-4">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h2 class="h3 mb-2">Create Your Account</h2>
+                    <p class="text-muted">Join our Christian Union community</p>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'error' else 'info-circle' }} me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <form method="POST" action="{{ url_for('register') }}" id="registerForm" class="needs-validation" novalidate>
+                        <div class="row">
+                            <!-- Personal Information -->
+                            <div class="col-md-6 mb-4">
+                                <h5 class="mb-4 text-primary">
+                                    <i class="fas fa-user me-2"></i> Personal Information
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label for="full_name" class="form-label">Full Name *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-id-card"></i>
+                                        </span>
+                                        <input type="text" class="form-control" id="full_name" name="full_name" 
+                                               placeholder="John Doe" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Username *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-at"></i>
+                                        </span>
+                                        <input type="text" class="form-control" id="username" name="username" 
+                                               placeholder="johndoe" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-envelope"></i>
+                                        </span>
+                                        <input type="email" class="form-control" id="email" name="email" 
+                                               placeholder="john@example.com" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-phone"></i>
+                                        </span>
+                                        <input type="tel" class="form-control" id="phone" name="phone" 
+                                               placeholder="+254 700 000 000">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Academic Information -->
+                            <div class="col-md-6 mb-4">
+                                <h5 class="mb-4 text-primary">
+                                    <i class="fas fa-graduation-cap me-2"></i> Academic Information
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label for="registration_number" class="form-label">Registration Number *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-id-badge"></i>
+                                        </span>
+                                        <input type="text" class="form-control text-uppercase" id="registration_number" 
+                                               name="registration_number" placeholder="KMTC/2024/001" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="course" class="form-label">Course *</label>
+                                    <select class="form-select" id="course" name="course" required>
+                                        <option value="" selected disabled>Select your course</option>
+                                        <option value="Medicine">Medicine</option>
+                                        <option value="Nursing">Nursing</option>
+                                        <option value="Clinical Medicine">Clinical Medicine</option>
+                                        <option value="Pharmacy">Pharmacy</option>
+                                        <option value="Dental">Dental</option>
+                                        <option value="Public Health">Public Health</option>
+                                        <option value="Health Records">Health Records</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="year_of_study" class="form-label">Year of Study *</label>
+                                    <select class="form-select" id="year_of_study" name="year_of_study" required>
+                                        <option value="" selected disabled>Select year</option>
+                                        <option value="1">First Year</option>
+                                        <option value="2">Second Year</option>
+                                        <option value="3">Third Year</option>
+                                        <option value="4">Fourth Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Password Section -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="mb-4 text-primary">
+                                    <i class="fas fa-key me-2"></i> Account Security
+                                </h5>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">Password *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-lock"></i>
+                                    </span>
+                                    <input type="password" class="form-control" id="password" name="password" 
+                                           placeholder="Minimum 6 characters" required minlength="6">
+                                    <button type="button" class="input-group-text toggle-password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text">
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Password must be at least 6 characters long
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="confirm_password" class="form-label">Confirm Password *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-lock"></i>
+                                    </span>
+                                    <input type="password" class="form-control" id="confirm_password" 
+                                           name="confirm_password" placeholder="Repeat your password" required>
+                                    <button type="button" class="input-group-text toggle-password">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Terms and Submit -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> 
+                                    and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-user-plus me-2"></i> Create Account
+                            </button>
+                            
+                            <div class="text-center">
+                                <p class="text-muted mb-0">Already have an account?</p>
+                                <a href="{{ url_for('login') }}" class="text-decoration-none">
+                                    Sign in here
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Scripture Section -->
+            <div class="card glass mt-4">
+                <div class="card-body text-center">
+                    <i class="fas fa-bible fa-2x text-primary mb-3"></i>
+                    <blockquote class="blockquote">
+                        <p class="mb-2">"Therefore welcome one another as Christ has welcomed you, for the glory of God."</p>
+                        <footer class="blockquote-footer">Romans 15:7</footer>
+                    </blockquote>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const input = this.parentElement.querySelector('input');
+            const icon = this.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    });
+    
+    // Form validation
+    const form = document.getElementById('registerForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            // Validate passwords match
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                showToast('Passwords do not match', 'error');
+                document.getElementById('confirm_password').focus();
+                return false;
+            }
+            
+            // Validate terms
+            const terms = document.getElementById('terms');
+            if (!terms.checked) {
+                e.preventDefault();
+                showToast('Please agree to the terms and conditions', 'warning');
+                return false;
+            }
+            
+            // Add loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Creating Account...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 3000);
+        });
+    }
+    
+    // Real-time password validation
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirm_password');
+    
+    function validatePasswords() {
+        if (passwordInput.value && confirmInput.value) {
+            if (passwordInput.value === confirmInput.value) {
+                confirmInput.classList.remove('is-invalid');
+                confirmInput.classList.add('is-valid');
+            } else {
+                confirmInput.classList.remove('is-valid');
+                confirmInput.classList.add('is-invalid');
+            }
+        }
+    }
+    
+    passwordInput.addEventListener('input', validatePasswords);
+    confirmInput.addEventListener('input', validatePasswords);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,677 @@
+{% extends "base.html" %}
+
+{% block title %}Prayer - KMTC Meru Christian Union{% endblock %}
+
+{% block page_title %}Prayer Requests{% endblock %}
+
+{% block extra_css %}
+<style>
+    .prayer-container {
+        padding: 0 30px;
+    }
+    
+    .prayer-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    
+    .prayer-form {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-textarea {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        min-height: 150px;
+        resize: vertical;
+        transition: all 0.3s;
+    }
+    
+    .form-textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 15px 40px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+    }
+    
+    .prayer-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .prayer-item {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        border-left: 5px solid #667eea;
+        transition: all 0.3s;
+    }
+    
+    .prayer-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .prayer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+    
+    .prayer-meta {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    .prayer-category {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .category-personal {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .category-family {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .category-health {
+        background: #fff3e0;
+        color: #ef6c00;
+    }
+    
+    .category-academic {
+        background: #f3e5f5;
+        color: #7b1fa2;
+    }
+    
+    .category-financial {
+        background: #e0f2f1;
+        color: #00796b;
+    }
+    
+    .prayer-urgency {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .urgency-normal {
+        background: #f5f5f5;
+        color: #666;
+    }
+    
+    .urgency-high {
+        background: #fff3e0;
+        color: #ef6c00;
+    }
+    
+    .urgency-critical {
+        background: #ffebee;
+        color: #c62828;
+    }
+    
+    .prayer-content {
+        color: #666;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        font-size: 1.05rem;
+    }
+    
+    .prayer-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+        color: #888;
+        font-size: 0.9rem;
+    }
+    
+    .prayer-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-pray {
+        padding: 8px 20px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+    
+    .btn-pray-now {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        color: white;
+    }
+    
+    .btn-pray-now:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 204, 113, 0.2);
+    }
+    
+    .btn-share {
+        background: #f8f9fa;
+        color: #666;
+        border: 2px solid #e0e0e0;
+    }
+    
+    .btn-share:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+    
+    .anonymous-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        background: #f5f5f5;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: #666;
+    }
+    
+    .no-prayers {
+        text-align: center;
+        padding: 50px;
+        color: #666;
+    }
+    
+    .no-prayers i {
+        font-size: 4rem;
+        color: #bdc3c7;
+        margin-bottom: 20px;
+    }
+    
+    .prayer-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-item {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .stat-label {
+        color: #666;
+        font-weight: 600;
+    }
+    
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .checkbox-group input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    @media (max-width: 768px) {
+        .prayer-container {
+            padding: 0 15px;
+        }
+        
+        .prayer-form, .prayer-card {
+            padding: 20px;
+        }
+        
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .prayer-header {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .prayer-meta {
+            flex-wrap: wrap;
+        }
+        
+        .prayer-footer {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .prayer-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+        
+        .btn-pray {
+            flex: 1;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="prayer-container">
+    <!-- Prayer Statistics -->
+    <div class="prayer-stats">
+        <div class="stat-item">
+            <div class="stat-value">{{ prayers|length }}</div>
+            <div class="stat-label">Total Requests</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">
+                {% set pending_count = prayers|selectattr('status', 'equalto', 'pending')|list|length %}
+                {{ pending_count }}
+            </div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">
+                {% set answered_count = prayers|selectattr('status', 'equalto', 'answered')|list|length %}
+                {{ answered_count }}
+            </div>
+            <div class="stat-label">Answered</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">24</div>
+            <div class="stat-label">Praying Now</div>
+        </div>
+    </div>
+    
+    <!-- Submit Prayer Request Form -->
+    <div class="prayer-form">
+        <h2 style="color: #2c3e50; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-pray"></i> Submit Prayer Request
+        </h2>
+        
+        <form id="prayer-form" method="POST" action="/submit_prayer">
+            <div class="form-group">
+                <label class="form-label">Your Prayer Request *</label>
+                <textarea name="prayer_request" class="form-textarea" placeholder="Share your prayer request here..." required></textarea>
+                <small style="color: #666;">Please be specific so others can pray effectively</small>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-input">
+                        <option value="">Select Category</option>
+                        <option value="personal">Personal</option>
+                        <option value="family">Family</option>
+                        <option value="health">Health</option>
+                        <option value="academic">Academic</option>
+                        <option value="financial">Financial</option>
+                        <option value="spiritual">Spiritual</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Urgency Level</label>
+                    <select name="urgency" class="form-input">
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="anonymous" name="anonymous" value="1">
+                <label for="anonymous" style="color: #666; cursor: pointer;">
+                    Submit anonymously (your name will not be shown)
+                </label>
+            </div>
+            
+            <button type="submit" class="btn-submit" style="margin-top: 20px;">
+                <i class="fas fa-paper-plane"></i> Submit Prayer Request
+            </button>
+        </form>
+    </div>
+    
+    <!-- Prayer Requests List -->
+    <div class="prayer-card">
+        <h2 style="color: #2c3e50; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-hands-praying"></i> Prayer Requests ({{ prayers|length }})
+        </h2>
+        
+        {% if prayers %}
+        <div class="prayer-list">
+            {% for prayer in prayers %}
+            <div class="prayer-item">
+                <div class="prayer-header">
+                    <div class="prayer-meta">
+                        {% if prayer['anonymous'] %}
+                        <span class="anonymous-badge">
+                            <i class="fas fa-user-secret"></i> Anonymous
+                        </span>
+                        {% else %}
+                        <strong style="color: #2c3e50;">{{ prayer['full_name'] or 'Member' }}</strong>
+                        {% endif %}
+                        
+                        {% if prayer['category'] %}
+                        <span class="prayer-category 
+                            {% if prayer['category'] == 'personal' %}category-personal
+                            {% elif prayer['category'] == 'family' %}category-family
+                            {% elif prayer['category'] == 'health' %}category-health
+                            {% elif prayer['category'] == 'academic' %}category-academic
+                            {% elif prayer['category'] == 'financial' %}category-financial
+                            {% else %}category-personal{% endif %}">
+                            {{ prayer['category']|title }}
+                        </span>
+                        {% endif %}
+                        
+                        <span class="prayer-urgency 
+                            {% if prayer['urgency'] == 'normal' %}urgency-normal
+                            {% elif prayer['urgency'] == 'high' %}urgency-high
+                            {% elif prayer['urgency'] == 'critical' %}urgency-critical
+                            {% else %}urgency-normal{% endif %}">
+                            {{ prayer['urgency']|title }}
+                        </span>
+                    </div>
+                    <small style="color: #888;">
+                        {{ prayer['created_at'][:10] if prayer['created_at'] else 'Recent' }}
+                    </small>
+                </div>
+                
+                <div class="prayer-content">
+                    {{ prayer['request_text'] }}
+                </div>
+                
+                <div class="prayer-footer">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="color: #666;">
+                            <i class="fas fa-heart" style="color: #e74c3c;"></i>
+                            <span id="prayer-count-{{ prayer['id'] }}">12</span> praying
+                        </span>
+                        <span style="color: #666;">
+                            <i class="fas fa-comment"></i>
+                            5 comments
+                        </span>
+                    </div>
+                    <div class="prayer-actions">
+                        <button class="btn-pray btn-pray-now" onclick="prayForRequest('{{ prayer['id'] }}')">
+                            <i class="fas fa-pray"></i> I'm Praying
+                        </button>
+                        <button class="btn-pray btn-share" onclick="sharePrayerRequest('{{ prayer['id'] }}')">
+                            <i class="fas fa-share"></i> Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-prayers">
+            <i class="fas fa-praying-hands"></i>
+            <h3>No prayer requests yet</h3>
+            <p>Be the first to submit a prayer request</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Prayer Guidelines -->
+    <div class="prayer-card">
+        <h2 style="color: #2c3e50; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-info-circle"></i> Prayer Guidelines
+        </h2>
+        
+        <div style="color: #666; line-height: 1.7;">
+            <p>Our prayer community is built on love, respect, and confidentiality. Please follow these guidelines:</p>
+            
+            <ul style="margin-top: 15px; padding-left: 20px;">
+                <li><strong>Be Specific:</strong> Clear requests help others pray effectively</li>
+                <li><strong>Respect Privacy:</strong> Use anonymous option for sensitive matters</li>
+                <li><strong>Pray for Others:</strong> Take time to pray for at least 2 other requests</li>
+                <li><strong>Update Requests:</strong> Share answers to prayers to encourage others</li>
+                <li><strong>Confidentiality:</strong> Keep all prayer requests within this community</li>
+                <li><strong>Be Encouraging:</strong> Leave encouraging comments and scriptures</li>
+            </ul>
+            
+            <div style="margin-top: 25px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <h4 style="color: #2c3e50; margin-bottom: 10px;">
+                    <i class="fas fa-bible"></i> Scripture for Prayer
+                </h4>
+                <p style="font-style: italic; color: #667eea;">
+                    "Do not be anxious about anything, but in every situation, by prayer and petition, 
+                    with thanksgiving, present your requests to God." - Philippians 4:6 (NIV)
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Setup form validation
+        const prayerForm = document.getElementById('prayer-form');
+        if (prayerForm) {
+            prayerForm.addEventListener('submit', function(e) {
+                if (!validatePrayerForm(this)) {
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            });
+        }
+        
+        // Initialize prayer count buttons
+        document.querySelectorAll('.btn-pray-now').forEach(button => {
+            button.addEventListener('click', function() {
+                const prayerId = this.getAttribute('onclick').match(/'([^']+)'/)[1];
+                increasePrayerCount(prayerId);
+            });
+        });
+    });
+    
+    function validatePrayerForm(form) {
+        const prayerRequest = form.querySelector('textarea[name="prayer_request"]').value;
+        
+        if (!prayerRequest.trim()) {
+            showToast('Please enter your prayer request', 'error');
+            return false;
+        }
+        
+        if (prayerRequest.trim().length < 10) {
+            showToast('Please provide more details in your prayer request', 'error');
+            return false;
+        }
+        
+        // Show loading
+        const button = form.querySelector('button[type="submit"]');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+        button.disabled = true;
+        
+        return true;
+    }
+    
+    function prayForRequest(prayerId) {
+        const countElement = document.getElementById(`prayer-count-${prayerId}`);
+        if (countElement) {
+            let currentCount = parseInt(countElement.textContent) || 0;
+            currentCount++;
+            countElement.textContent = currentCount;
+            
+            // Update button text
+            const button = document.querySelector(`[onclick*="${prayerId}"]`);
+            if (button) {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> Praying';
+                button.disabled = true;
+                button.classList.remove('btn-pray-now');
+                button.classList.add('btn-share');
+                
+                // Revert after 3 seconds
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    button.classList.add('btn-pray-now');
+                    button.classList.remove('btn-share');
+                }, 3000);
+            }
+            
+            showToast('Thank you for praying!', 'success');
+        }
+    }
+    
+    function sharePrayerRequest(prayerId) {
+        // Find the prayer request text
+        const prayerItem = document.querySelector(`[id*="${prayerId}"]`)?.closest('.prayer-item');
+        if (prayerItem) {
+            const prayerText = prayerItem.querySelector('.prayer-content').textContent;
+            const prayerAuthor = prayerItem.querySelector('strong')?.textContent || 'Anonymous';
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Prayer Request',
+                    text: `${prayerAuthor}: ${prayerText.substring(0, 100)}...`,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(prayerText);
+                showToast('Prayer request copied to clipboard', 'info');
+            }
+        }
+    }
+    
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `toast-${type}`;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        `;
+        
+        if (type === 'success') {
+            toast.style.background = 'linear-gradient(135deg, #2ecc71, #27ae60)';
+        } else if (type === 'error') {
+            toast.style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+        } else {
+            toast.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+        }
+        
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideOutRight 0.3s ease-out forwards';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

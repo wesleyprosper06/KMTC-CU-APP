@@ -1,0 +1,76 @@
+<!-- Add this before closing body tag in all templates -->
+<script src="{{ url_for('static', filename='js/buttons.js') }}"></script>
+<script>
+    // Additional button fixes specific to each page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Fix dashboard access cards
+        document.querySelectorAll('.access-card').forEach(card => {
+            if (!card.hasAttribute('onclick')) {
+                const title = card.querySelector('h4')?.textContent?.toLowerCase() || '';
+                let href = '#';
+                
+                if (title.includes('add member')) {
+                    href = '/members';
+                } else if (title.includes('create event') || title.includes('view events')) {
+                    href = '{{ "/events" if is_admin else "/view_events" }}';
+                } else if (title.includes('prayer')) {
+                    href = '/prayer';
+                } else if (title.includes('attendance')) {
+                    href = '{{ "/attendance" if is_admin else "/view_attendance" }}';
+                } else if (title.includes('resources')) {
+                    href = '{{ "/resources" if is_admin else "/view_resources" }}';
+                } else if (title.includes('contributions')) {
+                    href = '{{ "/contributions" if is_admin else "/my_contributions" }}';
+                }
+                
+                if (href !== '#') {
+                    card.style.cursor = 'pointer';
+                    card.addEventListener('click', function() {
+                        window.location.href = href;
+                    });
+                }
+            }
+        });
+        
+        // Fix stat cards
+        document.querySelectorAll('.stat-card-enhanced, .hero-stat').forEach(card => {
+            const text = card.textContent.toLowerCase();
+            let href = '#';
+            
+            if (text.includes('member')) {
+                href = '{{ "/members" if is_admin else "#" }}';
+            } else if (text.includes('event')) {
+                href = '{{ "/events" if is_admin else "/view_events" }}';
+            } else if (text.includes('prayer')) {
+                href = '/prayer';
+            } else if (text.includes('resource')) {
+                href = '{{ "/resources" if is_admin else "/view_resources" }}';
+            }
+            
+            if (href !== '#') {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', function() {
+                    if (href !== '#') window.location.href = href;
+                });
+            }
+        });
+        
+        // Add loading state to all forms
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function() {
+                const button = this.querySelector('button[type="submit"]');
+                if (button) {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                    button.disabled = true;
+                    
+                    // Safety: re-enable after 10 seconds
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                    }, 10000);
+                }
+            });
+        });
+    });
+</script>

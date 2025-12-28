@@ -1,0 +1,557 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - KMTC Meru Christian Union{% endblock %}
+
+{% block page_title %}Mark My Attendance{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-container {
+        padding: 0 30px;
+    }
+    
+    .attendance-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    
+    .attendance-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .attendance-date {
+        font-size: 1.5rem;
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .attendance-form {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .status-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 10px;
+    }
+    
+    .status-option {
+        padding: 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .status-option:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .status-option.selected {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+    
+    .status-icon {
+        font-size: 2rem;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+    
+    .status-present .status-icon {
+        background: rgba(46, 204, 113, 0.1);
+        color: #2ecc71;
+    }
+    
+    .status-absent .status-icon {
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c;
+    }
+    
+    .status-late .status-icon {
+        background: rgba(243, 156, 18, 0.1);
+        color: #f39c12;
+    }
+    
+    .status-excused .status-icon {
+        background: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+    }
+    
+    .status-name {
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+    }
+    
+    .status-desc {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .btn-mark-attendance {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    
+    .btn-mark-attendance:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(46, 204, 113, 0.2);
+    }
+    
+    .event-selection {
+        margin-top: 10px;
+    }
+    
+    .event-item {
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .event-item:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+    
+    .event-item.selected {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+    }
+    
+    .event-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .event-details {
+        color: #666;
+        font-size: 0.9rem;
+        display: flex;
+        gap: 15px;
+    }
+    
+    .no-events {
+        text-align: center;
+        padding: 30px;
+        color: #666;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .no-events i {
+        font-size: 3rem;
+        color: #bdc3c7;
+        margin-bottom: 15px;
+    }
+    
+    .remarks-input {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    .today-events {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 15px;
+    }
+    
+    @media (max-width: 768px) {
+        .attendance-container {
+            padding: 0 15px;
+        }
+        
+        .status-options {
+            grid-template-columns: 1fr;
+        }
+        
+        .attendance-card {
+            padding: 20px;
+        }
+    }
+
+    .admin-stats-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .summary-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .summary-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .summary-label {
+        color: #666;
+        font-weight: 600;
+    }
+    
+    .member-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: white;
+        border-radius: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .member-info {
+        flex: 1;
+    }
+    
+    .member-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .member-details {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .attendance-status {
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        min-width: 100px;
+        text-align: center;
+    }
+    
+    .status-present {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .status-absent {
+        background: #ffebee;
+        color: #c62828;
+    }
+    
+    .status-late {
+        background: #fff3e0;
+        color: #ef6c00;
+    }
+    
+    .status-not-marked {
+        background: #f5f5f5;
+        color: #666;
+    }
+    
+    .today-date {
+        text-align: center;
+        font-size: 1.5rem;
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 30px;
+        padding: 15px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .refresh-btn {
+        padding: 10px 20px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+    }
+    
+    .attendance-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    @media (max-width: 768px) {
+        .member-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .attendance-actions {
+            width: 100%;
+            justify-content: flex-end;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="attendance-container">
+    <div class="attendance-card">
+        <div class="attendance-header">
+            <div class="attendance-date">
+                <i class="fas fa-calendar-day"></i> {{ today }}
+            </div>
+            <p style="color: #666;">Mark your attendance for today</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('mark_attendance') }}" class="attendance-form" id="attendanceForm">
+            <!-- Event Selection -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-calendar-alt"></i> Select Event (Optional)
+                </label>
+                <div class="event-selection">
+                    {% if today_events %}
+                        {% for event in today_events %}
+                        <div class="event-item" onclick="selectEvent({{ event.id }}, '{{ event.title }}')">
+                            <div class="event-title">{{ event.title }}</div>
+                            <div class="event-details">
+                                <span><i class="fas fa-clock"></i> {{ event.start_time }}{% if event.end_time %} - {{ event.end_time }}{% endif %}</span>
+                                <span><i class="fas fa-map-marker-alt"></i> {{ event.venue }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-events">
+                            <i class="fas fa-calendar-times"></i>
+                            <p>No events scheduled for today</p>
+                            <small>You can mark general attendance</small>
+                        </div>
+                    {% endif %}
+                </div>
+                <input type="hidden" name="event_id" id="event_id">
+            </div>
+            
+            <!-- Status Selection -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-user-check"></i> Attendance Status
+                </label>
+                <div class="status-options">
+                    <div class="status-option status-present" onclick="selectStatus('present')">
+                        <div class="status-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="status-name">Present</div>
+                        <div class="status-desc">I am here today</div>
+                    </div>
+                    
+                    <div class="status-option status-late" onclick="selectStatus('late')">
+                        <div class="status-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="status-name">Late</div>
+                        <div class="status-desc">Arrived late</div>
+                    </div>
+                    
+                    <div class="status-option status-absent" onclick="selectStatus('absent')">
+                        <div class="status-icon">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="status-name">Absent</div>
+                        <div class="status-desc">Cannot attend</div>
+                    </div>
+                    
+                    <div class="status-option status-excused" onclick="selectStatus('excused')">
+                        <div class="status-icon">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <div class="status-name">Excused</div>
+                        <div class="status-desc">With permission</div>
+                    </div>
+                </div>
+                <input type="hidden" name="status" id="status" required>
+            </div>
+            
+            <!-- Remarks -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-comment-alt"></i> Remarks (Optional)
+                </label>
+                <textarea name="remarks" class="form-control remarks-input" 
+                          placeholder="Add any comments or reasons..."></textarea>
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="btn-mark-attendance">
+                <i class="fas fa-check-double"></i> Mark My Attendance
+            </button>
+        </form>
+    </div>
+    
+    <!-- Attendance Policy -->
+    <div class="attendance-card">
+        <h3 style="color: #2c3e50; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-info-circle"></i> Attendance Guidelines
+        </h3>
+        
+        <div style="color: #666; line-height: 1.6;">
+            <ul style="padding-left: 20px;">
+                <li>Mark your attendance daily when you arrive</li>
+                <li>Select "Present" if you're attending as scheduled</li>
+                <li>Select "Late" if you arrive after the start time</li>
+                <li>Select "Absent" if you cannot attend (please add reason in remarks)</li>
+                <li>Select "Excused" if you have prior permission to be absent</li>
+                <li>Attendance contributes to your participation record</li>
+                <li>Regular attendance is required for active membership</li>
+            </ul>
+            
+            <div style="margin-top: 25px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                <h4 style="color: #2c3e50; margin-bottom: 10px;">
+                    <i class="fas fa-bible"></i> Today's Scripture
+                </h4>
+                <p style="font-style: italic; color: #667eea;">
+                    "Let us not give up meeting together, as some are in the habit of doing, 
+                    but let us encourage one another—and all the more as you see the Day approaching."
+                </p>
+                <p style="text-align: right; color: #666; margin-top: 5px;">- Hebrews 10:25</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedEventId = null;
+    let selectedStatus = null;
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize form
+        setupAttendanceForm();
+    });
+    
+    function setupAttendanceForm() {
+        const form = document.getElementById('attendanceForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                if (!selectedStatus) {
+                    e.preventDefault();
+                    alert('Please select your attendance status');
+                    return false;
+                }
+                
+                // Add loading state
+                const button = this.querySelector('button[type="submit"]');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Marking Attendance...';
+                button.disabled = true;
+                
+                return true;
+            });
+        }
+    }
+    
+    function selectEvent(eventId, eventTitle) {
+        selectedEventId = eventId;
+        document.getElementById('event_id').value = eventId;
+        
+        // Update UI
+        document.querySelectorAll('.event-item').forEach(item => {
+            item.classList.remove('selected');
+        });
+        
+        // Find and select the clicked event
+        document.querySelectorAll('.event-item').forEach(item => {
+            if (item.textContent.includes(eventTitle)) {
+                item.classList.add('selected');
+            }
+        });
+    }
+    
+    function selectStatus(status) {
+        selectedStatus = status;
+        document.getElementById('status').value = status;
+        
+        // Update UI
+        document.querySelectorAll('.status-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        
+        // Find and select the clicked status
+        document.querySelectorAll('.status-option').forEach(option => {
+            if (option.classList.contains(`status-${status}`)) {
+                option.classList.add('selected');
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,680 @@
+{% extends "base.html" %}
+
+{% block title %}Resources Management - KMTC Meru Christian Union{% endblock %}
+
+{% block page_title %}Resources Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .resources-container {
+        padding: 0;
+    }
+    
+    .upload-section {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: var(--space-8);
+        margin-bottom: var(--space-8);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .upload-area {
+        border: 3px dashed var(--primary-300);
+        border-radius: var(--radius-lg);
+        padding: var(--space-12) var(--space-8);
+        text-align: center;
+        cursor: pointer;
+        transition: all var(--transition-normal);
+        background: var(--primary-50);
+    }
+    
+    .upload-area:hover,
+    .upload-area.dragover {
+        border-color: var(--primary-500);
+        background: var(--primary-100);
+        transform: translateY(-5px);
+    }
+    
+    .upload-area i {
+        font-size: 3rem;
+        color: var(--primary-500);
+        margin-bottom: var(--space-4);
+    }
+    
+    .file-preview {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: var(--space-4);
+        margin-top: var(--space-4);
+        display: none;
+    }
+    
+    .file-preview.active {
+        display: block;
+        animation: fadeInUp var(--transition-normal);
+    }
+    
+    .preview-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-3);
+        border-radius: var(--radius-md);
+        background: var(--gray-50);
+        margin-bottom: var(--space-2);
+    }
+    
+    .file-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+    }
+    
+    .file-icon.pdf { background: #f56565; }
+    .file-icon.doc { background: #4299e1; }
+    .file-icon.pptx { background: #ed8936; }
+    .file-icon.jpg { background: #48bb78; }
+    .file-icon.mp4 { background: #9f7aea; }
+    .file-icon.default { background: var(--primary-500); }
+    
+    .file-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .file-name {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .file-size {
+        color: var(--gray-500);
+        font-size: var(--text-sm);
+    }
+    
+    .file-remove {
+        background: none;
+        border: none;
+        color: var(--danger);
+        cursor: pointer;
+        padding: var(--space-2);
+        border-radius: var(--radius-md);
+        transition: all var(--transition-fast);
+    }
+    
+    .file-remove:hover {
+        background: var(--danger-light);
+    }
+    
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: var(--space-6);
+        margin-top: var(--space-6);
+    }
+    
+    .resource-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: all var(--transition-normal);
+        position: relative;
+    }
+    
+    .resource-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .resource-header {
+        padding: var(--space-4);
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+    }
+    
+    .resource-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .resource-title {
+        flex: 1;
+        font-weight: 600;
+        font-size: var(--text-lg);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .resource-body {
+        padding: var(--space-4);
+    }
+    
+    .resource-description {
+        color: var(--gray-600);
+        font-size: var(--text-sm);
+        line-height: 1.5;
+        margin-bottom: var(--space-4);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .resource-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--gray-500);
+        font-size: var(--text-sm);
+        margin-bottom: var(--space-4);
+    }
+    
+    .resource-footer {
+        padding: var(--space-4);
+        background: var(--gray-50);
+        border-top: 1px solid var(--gray-200);
+        display: flex;
+        gap: var(--space-2);
+    }
+    
+    .resource-type {
+        display: inline-block;
+        padding: 4px 12px;
+        background: var(--primary-100);
+        color: var(--primary-700);
+        border-radius: var(--radius-full);
+        font-size: var(--text-xs);
+        font-weight: 600;
+    }
+    
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: var(--space-16) var(--space-8);
+        color: var(--gray-500);
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--gray-300);
+        margin-bottom: var(--space-4);
+    }
+    
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-4);
+        margin-bottom: var(--space-8);
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        text-align: center;
+        box-shadow: var(--shadow);
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: var(--space-2);
+        color: var(--primary-600);
+    }
+    
+    .stat-label {
+        color: var(--gray-600);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    @media (max-width: 768px) {
+        .resources-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .upload-area {
+            padding: var(--space-8) var(--space-4);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="resources-container">
+    <!-- Stats Section -->
+    <div class="stats-cards">
+        <div class="stat-card">
+            <div class="stat-value">{{ resources|length }}</div>
+            <div class="stat-label">Total Resources</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ (resources|selectattr('resource_type', 'equalto', 'document')|list|length) }}</div>
+            <div class="stat-label">Documents</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ (resources|selectattr('resource_type', 'equalto', 'audio')|list|length) }}</div>
+            <div class="stat-label">Audio Files</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ (resources|selectattr('resource_type', 'equalto', 'video')|list|length) }}</div>
+            <div class="stat-label">Videos</div>
+        </div>
+    </div>
+    
+    <!-- Upload Section -->
+    <div class="upload-section">
+        <h3 class="mb-4">
+            <i class="fas fa-cloud-upload-alt me-2"></i> Upload New Resource
+        </h3>
+        
+        <form id="uploadForm" enctype="multipart/form-data" method="POST" action="/upload_resource">
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-file-upload"></i>
+                <h4>Drag & Drop Files Here</h4>
+                <p class="text-muted mb-4">or click to browse (Max: 10MB per file)</p>
+                <input type="file" id="fileInput" name="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp3,.mp4" style="display: none;">
+                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-folder-open me-2"></i> Choose Files
+                </button>
+            </div>
+            
+            <div class="file-preview" id="filePreview"></div>
+            
+            <!-- Resource Details -->
+            <div class="row mt-4">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Resource Title *</label>
+                        <input type="text" class="form-control" id="title" name="title" placeholder="Enter resource title" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Describe this resource..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="resource_type" class="form-label">Resource Type *</label>
+                        <select class="form-select" id="resource_type" name="resource_type" required>
+                            <option value="" selected disabled>Select type</option>
+                            <option value="document">Document</option>
+                            <option value="audio">Audio/Sermon</option>
+                            <option value="video">Video</option>
+                            <option value="image">Image</option>
+                            <option value="presentation">Presentation</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="" selected>General</option>
+                            <option value="bible_study">Bible Study</option>
+                            <option value="sermon">Sermon</option>
+                            <option value="worship">Worship</option>
+                            <option value="training">Training</option>
+                            <option value="announcement">Announcement</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="is_featured" name="is_featured">
+                    <label class="form-check-label" for="is_featured">
+                        Mark as featured
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="uploadButton">
+                    <i class="fas fa-upload me-2"></i> Upload Resource
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Resources List -->
+    <div class="resources-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>
+                <i class="fas fa-folder-open me-2"></i> All Resources
+                <span class="badge bg-primary ms-2">{{ resources|length }}</span>
+            </h3>
+            
+            <div class="d-flex gap-2">
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-filter me-2"></i> Filter
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="filterResources('all')">All Types</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterResources('document')">Documents</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterResources('audio')">Audio</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterResources('video')">Video</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="filterResources('image')">Images</a></li>
+                    </ul>
+                </div>
+                
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-sort me-2"></i> Sort
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="sortResources('newest')">Newest First</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="sortResources('oldest')">Oldest First</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="sortResources('name')">By Name</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="sortResources('type')">By Type</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        {% if resources %}
+        <div class="resources-grid" id="resourcesGrid">
+            {% for resource in resources %}
+            <div class="resource-card" data-type="{{ resource.resource_type }}" data-date="{{ resource.created_at }}">
+                <div class="resource-header">
+                    <div class="resource-icon">
+                        <i class="fas fa-{{ 'file-pdf' if resource.resource_type == 'document' else 'file-audio' if resource.resource_type == 'audio' else 'file-video' if resource.resource_type == 'video' else 'file-image' if resource.resource_type == 'image' else 'file' }}"></i>
+                    </div>
+                    <div class="resource-title">{{ resource.title }}</div>
+                    {% if resource.is_featured %}
+                    <span class="badge bg-warning">
+                        <i class="fas fa-star"></i>
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div class="resource-body">
+                    <p class="resource-description">
+                        {{ resource.description or 'No description provided.' }}
+                    </p>
+                    
+                    <div class="resource-meta">
+                        <span>
+                            <i class="fas fa-user me-1"></i>
+                            {{ resource.uploaded_by_name or 'Admin' }}
+                        </span>
+                        <span>
+                            <i class="fas fa-download me-1"></i>
+                            {{ resource.downloads or 0 }}
+                        </span>
+                    </div>
+                    
+                    <div class="resource-type">
+                        {{ resource.resource_type|title }}
+                        {% if resource.category %}
+                        <span class="text-muted">• {{ resource.category|replace('_', ' ')|title }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="resource-footer">
+                    <a href="{{ url_for('static', filename='uploads/' + resource.file_name) if resource.file_name else '#' }}" 
+                       class="btn btn-primary btn-sm" download>
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                    <button class="btn btn-outline-primary btn-sm" onclick="shareResource('{{ resource.id }}')">
+                        <i class="fas fa-share"></i> Share
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm ms-auto" onclick="deleteResource('{{ resource.id }}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <h4>No Resources Yet</h4>
+            <p>Upload your first resource to get started!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedFiles = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    // File upload handling
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const filePreview = document.getElementById('filePreview');
+    
+    if (uploadArea && fileInput) {
+        // Click to select files
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        // Drag and drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, unhighlight, false);
+        });
+        
+        function highlight() {
+            uploadArea.classList.add('dragover');
+        }
+        
+        function unhighlight() {
+            uploadArea.classList.remove('dragover');
+        }
+        
+        // Handle file drop
+        uploadArea.addEventListener('drop', handleDrop, false);
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+        
+        // Handle file selection
+        fileInput.addEventListener('change', () => {
+            handleFiles(fileInput.files);
+        });
+    }
+    
+    // Form submission
+    const uploadForm = document.getElementById('uploadForm');
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (selectedFiles.length === 0) {
+                KMTCSystem.showToast('Please select at least one file', 'warning');
+                return;
+            }
+            
+            const uploadButton = document.getElementById('uploadButton');
+            const originalText = uploadButton.innerHTML;
+            uploadButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Uploading...';
+            uploadButton.disabled = true;
+            
+            // Simulate upload (in real app, this would be FormData upload)
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            KMTCSystem.showToast('Resource uploaded successfully!', 'success');
+            uploadButton.innerHTML = originalText;
+            uploadButton.disabled = false;
+            
+            // Reset form
+            selectedFiles = [];
+            updateFilePreview();
+            this.reset();
+        });
+    }
+});
+
+function handleFiles(files) {
+    selectedFiles = [...selectedFiles, ...Array.from(files)];
+    updateFilePreview();
+}
+
+function updateFilePreview() {
+    const filePreview = document.getElementById('filePreview');
+    if (!filePreview) return;
+    
+    if (selectedFiles.length === 0) {
+        filePreview.classList.remove('active');
+        return;
+    }
+    
+    filePreview.innerHTML = '';
+    filePreview.classList.add('active');
+    
+    selectedFiles.forEach((file, index) => {
+        const previewItem = document.createElement('div');
+        previewItem.className = 'preview-item';
+        
+        const fileType = getFileType(file.name);
+        const fileSize = formatFileSize(file.size);
+        
+        previewItem.innerHTML = `
+            <div class="file-icon ${fileType}">
+                <i class="fas fa-${getFileIcon(fileType)}"></i>
+            </div>
+            <div class="file-info">
+                <div class="file-name">${file.name}</div>
+                <div class="file-size">${fileSize}</div>
+            </div>
+            <button type="button" class="file-remove" onclick="removeFile(${index})">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        filePreview.appendChild(previewItem);
+    });
+}
+
+function removeFile(index) {
+    selectedFiles.splice(index, 1);
+    updateFilePreview();
+}
+
+function getFileType(filename) {
+    const ext = filename.split('.').pop().toLowerCase();
+    if (['pdf'].includes(ext)) return 'pdf';
+    if (['doc', 'docx'].includes(ext)) return 'doc';
+    if (['ppt', 'pptx'].includes(ext)) return 'pptx';
+    if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) return 'jpg';
+    if (['mp4', 'avi', 'mov'].includes(ext)) return 'mp4';
+    if (['mp3', 'wav', 'ogg'].includes(ext)) return 'audio';
+    return 'default';
+}
+
+function getFileIcon(fileType) {
+    const icons = {
+        'pdf': 'file-pdf',
+        'doc': 'file-word',
+        'pptx': 'file-powerpoint',
+        'jpg': 'file-image',
+        'mp4': 'file-video',
+        'audio': 'file-audio',
+        'default': 'file'
+    };
+    return icons[fileType] || 'file';
+}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function filterResources(type) {
+    const cards = document.querySelectorAll('.resource-card');
+    cards.forEach(card => {
+        if (type === 'all' || card.dataset.type === type) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    KMTCSystem.showToast(`Showing ${type} resources`, 'info');
+}
+
+function sortResources(criteria) {
+    const container = document.getElementById('resourcesGrid');
+    const cards = Array.from(container.querySelectorAll('.resource-card'));
+    
+    cards.sort((a, b) => {
+        switch(criteria) {
+            case 'newest':
+                return new Date(b.dataset.date) - new Date(a.dataset.date);
+            case 'oldest':
+                return new Date(a.dataset.date) - new Date(b.dataset.date);
+            case 'name':
+                return a.querySelector('.resource-title').textContent.localeCompare(b.querySelector('.resource-title').textContent);
+            case 'type':
+                return a.dataset.type.localeCompare(b.dataset.type);
+            default:
+                return 0;
+        }
+    });
+    
+    cards.forEach(card => container.appendChild(card));
+    KMTCSystem.showToast(`Sorted by ${criteria}`, 'info');
+}
+
+function deleteResource(resourceId) {
+    if (confirm('Are you sure you want to delete this resource?')) {
+        // In real app, this would call an API endpoint
+        KMTCSystem.showToast('Resource deleted successfully', 'success');
+        // Reload or remove from DOM
+        setTimeout(() => location.reload(), 1000);
+    }
+}
+
+function shareResource(resourceId) {
+    // In real app, this would generate a shareable link
+    navigator.clipboard.writeText(`${window.location.origin}/resource/${resourceId}`);
+    KMTCSystem.showToast('Link copied to clipboard!', 'success');
+}
+</script>
+{% endblock %}

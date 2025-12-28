@@ -1,0 +1,633 @@
+{% extends "base.html" %}
+
+{% block title %}Events - KMTC Meru Christian Union{% endblock %}
+
+{% block page_title %}Upcoming Events{% endblock %}
+
+{% block extra_css %}
+<style>
+    .events-container {
+        padding: 0 30px;
+    }
+    
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    
+    .event-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+    
+    .event-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .event-header {
+        padding: 25px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        position: relative;
+    }
+    
+    .event-date {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255,255,255,0.2);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+    }
+    
+    .event-body {
+        padding: 25px;
+    }
+    
+    .event-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+    
+    .event-description {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+    
+    .event-details {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .event-detail {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #666;
+        font-size: 0.95rem;
+    }
+    
+    .event-detail i {
+        color: #667eea;
+        width: 20px;
+    }
+    
+    .event-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 25px;
+        background: #f8f9fa;
+        border-top: 1px solid #eee;
+    }
+    
+    .event-status {
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .status-upcoming {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .status-ongoing {
+        background: #e3f2fd;
+        color: #1565c0;
+    }
+    
+    .status-completed {
+        background: #f5f5f5;
+        color: #666;
+    }
+    
+    .event-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-event {
+        padding: 8px 20px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-attend {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        color: white;
+    }
+    
+    .btn-attend:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 204, 113, 0.2);
+    }
+    
+    .btn-details {
+        background: #f8f9fa;
+        color: #666;
+        border: 2px solid #e0e0e0;
+    }
+    
+    .btn-details:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+    
+    .calendar-view {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .calendar-day {
+        text-align: center;
+        padding: 10px;
+        font-weight: 600;
+        color: #667eea;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .calendar-date {
+        text-align: center;
+        padding: 15px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+    }
+    
+    .calendar-date:hover {
+        background: #e3f2fd;
+        transform: scale(1.05);
+    }
+    
+    .calendar-date.event-day {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        color: #667eea;
+        font-weight: 600;
+        border-color: #667eea;
+    }
+    
+    .calendar-date.today {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        font-weight: 600;
+    }
+    
+    .no-events {
+        text-align: center;
+        padding: 50px;
+        color: #666;
+        grid-column: 1 / -1;
+    }
+    
+    .no-events i {
+        font-size: 4rem;
+        color: #bdc3c7;
+        margin-bottom: 20px;
+    }
+    
+    .event-type-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+        margin-bottom: 10px;
+    }
+    
+    .badge-worship {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .badge-study {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .badge-prayer {
+        background: #fff3e0;
+        color: #ef6c00;
+    }
+    
+    .badge-training {
+        background: #f3e5f5;
+        color: #7b1fa2;
+    }
+    
+    .badge-fellowship {
+        background: #e0f2f1;
+        color: #00796b;
+    }
+    
+    .events-filter {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .filter-options {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 10px 20px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .filter-btn.active {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .filter-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    @media (max-width: 768px) {
+        .events-container {
+            padding: 0 15px;
+        }
+        
+        .events-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .calendar-grid {
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        
+        .calendar-date {
+            padding: 10px 5px;
+            font-size: 0.9rem;
+        }
+        
+        .filter-options {
+            flex-direction: column;
+        }
+        
+        .filter-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="events-container">
+    <!-- Events Filter -->
+    <div class="events-filter">
+        <h3 style="color: #2c3e50; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-filter"></i> Filter Events
+        </h3>
+        <div class="filter-options">
+            <button class="filter-btn active" data-filter="all">All Events</button>
+            <button class="filter-btn" data-filter="worship">Worship</button>
+            <button class="filter-btn" data-filter="bible_study">Bible Study</button>
+            <button class="filter-btn" data-filter="prayer">Prayer</button>
+            <button class="filter-btn" data-filter="training">Training</button>
+            <button class="filter-btn" data-filter="fellowship">Fellowship</button>
+        </div>
+    </div>
+    
+    <!-- Calendar View -->
+    <div class="calendar-view">
+        <div class="calendar-header">
+            <h2 style="color: #2c3e50; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-calendar"></i> <span id="current-month">March 2024</span>
+            </h2>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-event btn-details" onclick="prevMonth()">
+                    <i class="fas fa-chevron-left"></i> Prev
+                </button>
+                <button class="btn-event btn-details" onclick="nextMonth()">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="calendar-grid">
+            <div class="calendar-day">Sun</div>
+            <div class="calendar-day">Mon</div>
+            <div class="calendar-day">Tue</div>
+            <div class="calendar-day">Wed</div>
+            <div class="calendar-day">Thu</div>
+            <div class="calendar-day">Fri</div>
+            <div class="calendar-day">Sat</div>
+            
+            <!-- Calendar dates will be populated by JavaScript -->
+            <div id="calendar-dates" style="grid-column: span 7;"></div>
+        </div>
+    </div>
+    
+    <!-- Upcoming Events -->
+    <h2 style="color: #2c3e50; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-rocket"></i> Upcoming Events
+    </h2>
+    
+    <div class="events-grid" id="events-list">
+        {% if events %}
+            {% for event in events %}
+            <div class="event-card" data-date="{{ event['event_date'] }}" data-type="{{ event['event_type'] }}">
+                <div class="event-header">
+                    <h3 class="event-title" style="color: white;">{{ event['title'] }}</h3>
+                    <div class="event-date">{{ event['event_date'][5:7] }}/{{ event['event_date'][8:10] }}/{{ event['event_date'][:4] }}</div>
+                </div>
+                <div class="event-body">
+                    <div class="event-type-badge 
+                        {% if event['event_type'] == 'worship' %}badge-worship
+                        {% elif event['event_type'] == 'bible_study' %}badge-study
+                        {% elif event['event_type'] == 'prayer' %}badge-prayer
+                        {% elif event['event_type'] == 'training' %}badge-training
+                        {% elif event['event_type'] == 'fellowship' %}badge-fellowship
+                        {% else %}badge-worship{% endif %}">
+                        {{ event['event_type']|replace('_', ' ')|title }}
+                    </div>
+                    
+                    {% if event['description'] %}
+                    <p class="event-description">{{ event['description'] }}</p>
+                    {% endif %}
+                    
+                    <div class="event-details">
+                        <div class="event-detail">
+                            <i class="fas fa-clock"></i>
+                            <span>{{ event['start_time'] }}{% if event['end_time'] %} - {{ event['end_time'] }}{% endif %}</span>
+                        </div>
+                        <div class="event-detail">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>{{ event['venue'] }}</span>
+                        </div>
+                        {% if event['speaker'] %}
+                        <div class="event-detail">
+                            <i class="fas fa-user"></i>
+                            <span>Speaker: {{ event['speaker'] }}</span>
+                        </div>
+                        {% endif %}
+                        {% if event['max_participants'] %}
+                        <div class="event-detail">
+                            <i class="fas fa-users"></i>
+                            <span>Max: {{ event['max_participants'] }} participants</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="event-footer">
+                    <span class="event-status status-upcoming">Upcoming</span>
+                    <div class="event-actions">
+                        <button class="btn-event btn-attend" onclick="attendEvent('{{ event['id'] }}')">
+                            <i class="fas fa-check"></i> Attend
+                        </button>
+                        <button class="btn-event btn-details" onclick="viewEventDetails('{{ event['id'] }}')">
+                            <i class="fas fa-info-circle"></i> Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-events">
+                <i class="fas fa-calendar-times"></i>
+                <h3>No upcoming events</h3>
+                <p>Check back later for scheduled events</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentDate = new Date();
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Generate calendar
+        generateCalendar();
+        
+        // Setup filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Update active button
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Filter events
+                const filter = this.dataset.filter;
+                filterEvents(filter);
+            });
+        });
+    });
+    
+    function generateCalendar() {
+        const calendarDates = document.getElementById('calendar-dates');
+        calendarDates.innerHTML = '';
+        
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const daysInMonth = lastDay.getDate();
+        const startingDay = firstDay.getDay();
+        
+        // Update month display
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+                          "July", "August", "September", "October", "November", "December"];
+        document.getElementById('current-month').textContent = `${monthNames[month]} ${year}`;
+        
+        // Add empty cells for days before the first day
+        for (let i = 0; i < startingDay; i++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'calendar-date';
+            calendarDates.appendChild(emptyCell);
+        }
+        
+        // Add days of the month
+        const today = new Date();
+        const eventDates = new Set();
+        
+        // Collect event dates
+        document.querySelectorAll('.event-card').forEach(card => {
+            const eventDate = card.dataset.date;
+            if (eventDate) {
+                eventDates.add(eventDate);
+            }
+        });
+        
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateCell = document.createElement('div');
+            dateCell.className = 'calendar-date';
+            dateCell.textContent = day;
+            
+            const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            dateCell.dataset.date = dateString;
+            
+            // Check if today
+            if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                dateCell.classList.add('today');
+            }
+            
+            // Check if has events
+            if (eventDates.has(dateString)) {
+                dateCell.classList.add('event-day');
+                dateCell.title = 'Has events scheduled';
+            }
+            
+            dateCell.addEventListener('click', function() {
+                showEventsOnDate(this.dataset.date);
+            });
+            
+            calendarDates.appendChild(dateCell);
+        }
+    }
+    
+    function showEventsOnDate(date) {
+        const events = document.querySelectorAll('.event-card');
+        let hasEvents = false;
+        
+        events.forEach(event => {
+            if (event.dataset.date === date) {
+                event.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                event.style.animation = 'pulse 1s';
+                setTimeout(() => event.style.animation = '', 1000);
+                hasEvents = true;
+            }
+        });
+        
+        if (!hasEvents) {
+            showToast('No events scheduled for this date', 'info');
+        }
+    }
+    
+    function filterEvents(filterType) {
+        const events = document.querySelectorAll('.event-card');
+        let visibleCount = 0;
+        
+        events.forEach(event => {
+            if (filterType === 'all' || event.dataset.type === filterType) {
+                event.style.display = 'block';
+                visibleCount++;
+            } else {
+                event.style.display = 'none';
+            }
+        });
+        
+        // Show message if no events match filter
+        if (visibleCount === 0) {
+            showToast(`No ${filterType.replace('_', ' ')} events found`, 'info');
+        }
+    }
+    
+    function prevMonth() {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        generateCalendar();
+        showToast('Previous month view', 'info');
+    }
+    
+    function nextMonth() {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        generateCalendar();
+        showToast('Next month view', 'info');
+    }
+    
+    function attendEvent(eventId) {
+        showToast('Marked as attending this event', 'success');
+        // In real app, this would record user's attendance
+    }
+    
+    function viewEventDetails(eventId) {
+        showToast(`Viewing details for event #${eventId}`, 'info');
+        // In real app, this would open a modal with event details
+    }
+    
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `toast-${type}`;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        `;
+        
+        if (type === 'success') {
+            toast.style.background = 'linear-gradient(135deg, #2ecc71, #27ae60)';
+        } else if (type === 'error') {
+            toast.style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+        } else {
+            toast.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+        }
+        
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideOutRight 0.3s ease-out forwards';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

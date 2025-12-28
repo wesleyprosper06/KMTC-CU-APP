@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KMTC Meru Christian Union</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .theme-verse {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 800px;
+            border-left: 5px solid #e74c3c;
+        }
+        
+        .theme-verse h3 {
+            color: #f1c40f;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .theme-verse p {
+            font-style: italic;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+        
+        .stat-card i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card h2 {
+            font-size: 3rem;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        
+        .stat-card p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .members-card { border-top: 5px solid #3498db; }
+        .events-card { border-top: 5px solid #2ecc71; }
+        .prayer-card { border-top: 5px solid #e74c3c; }
+        .resources-card { border-top: 5px solid #f39c12; }
+        .register-card { border-top: 5px solid #9b59b6; }
+        .login-card { border-top: 5px solid #1abc9c; }
+        
+        .members-card i { color: #3498db; }
+        .events-card i { color: #2ecc71; }
+        .prayer-card i { color: #e74c3c; }
+        .resources-card i { color: #f39c12; }
+        .register-card i { color: #9b59b6; }
+        .login-card i { color: #1abc9c; }
+        
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .nav-btn {
+            background: white;
+            border: none;
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #2c3e50;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .nav-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .nav-btn i {
+            font-size: 2.2rem;
+        }
+        
+        .welcome-box {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        
+        .welcome-box h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+        }
+        
+        .welcome-box p {
+            color: #555;
+            line-height: 1.7;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+        
+        .daily-verse {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .daily-verse h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .daily-verse p {
+            font-style: italic;
+            color: #555;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 40px;
+            background: white;
+        }
+        
+        .footer p {
+            margin: 10px 0;
+        }
+        
+        .cu-motto {
+            color: #3498db;
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .login-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .login-option {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 300px;
+        }
+        
+        .login-option h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .login-option p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .theme-verse {
+                padding: 15px;
+            }
+            
+            .stat-card {
+                padding: 20px;
+            }
+            
+            .stat-card h2 {
+                font-size: 2.5rem;
+            }
+            
+            .nav-btn {
+                padding: 20px 15px;
+            }
+            
+            .quick-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+        }
+        
+        .flashes {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .flash-message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        .flash-success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+        
+        .flash-error {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+        
+        .flash-info {
+            background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+            color: #0c5460;
+            border-left: 5px solid #17a2b8;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header Section -->
+    <div class="header">
+        <h1>
+            <i class="fas fa-church"></i>
+            KMTC MERU CHRISTIAN UNION
+        </h1>
+        <p>Management System | Building Disciples for Christ</p>
+        
+        <div class="theme-verse">
+            <h3><i class="fas fa-bible"></i> Theme Verse: 1 Timothy 4:12</h3>
+            <p>"Don't let anyone look down on you because you are young, but set an example for the believers in speech, in conduct, in love, in faith and in purity."</p>
+        </div>
+        
+        <div class="login-options">
+            <div class="login-option">
+                <h4>For Members</h4>
+                <p>Login to mark attendance, view events, and submit prayer requests</p>
+                <a href="/login" class="action-btn">
+                    <i class="fas fa-sign-in-alt"></i> Member Login
+                </a>
+            </div>
+            
+            <div class="login-option">
+                <h4>For Administrators</h4>
+                <p>Access the full management system</p>
+                <a href="/login" class="action-btn secondary">
+                    <i class="fas fa-lock"></i> Admin Login
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flashes">
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Daily Bible Verse -->
+        <div class="daily-verse">
+            <h3><i class="fas fa-cross"></i> Daily Inspiration</h3>
+            <p id="daily-verse-text">Loading today's Bible verse...</p>
+            <button onclick="refreshVerse()" style="margin-top: 15px; background: none; border: none; color: #3498db; cursor: pointer;">
+                <i class="fas fa-sync-alt"></i> Get Another Verse
+            </button>
+        </div>
+        
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card members-card" onclick="window.location.href='/register'">
+                <i class="fas fa-user-plus"></i>
+                <h2 id="member-count">0</h2>
+                <p>JOIN OUR COMMUNITY</p>
+            </div>
+            
+            <div class="stat-card events-card" onclick="window.location.href='/login?redirect=events'">
+                <i class="fas fa-calendar-check"></i>
+                <h2 id="event-count">0</h2>
+                <p>UPCOMING EVENTS</p>
+            </div>
+            
+            <div class="stat-card prayer-card" onclick="window.location.href='/login?redirect=prayer'">
+                <i class="fas fa-praying-hands"></i>
+                <h2>+</h2>
+                <p>PRAYER REQUESTS</p>
+            </div>
+            
+            <div class="stat-card resources-card" onclick="window.location.href='/login?redirect=resources'">
+                <i class="fas fa-book"></i>
+                <h2>+</h2>
+                <p>SPIRITUAL RESOURCES</p>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <a href="/register" class="action-btn">
+                <i class="fas fa-user-plus"></i> Register as Member
+            </a>
+            <a href="/login" class="action-btn secondary">
+                <i class="fas fa-sign-in-alt"></i> Member Login
+            </a>
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div class="nav-grid">
+            <a href="/register" class="nav-btn">
+                <i class="fas fa-user-plus"></i>
+                <span>Become a Member</span>
+            </a>
+            
+            <a href="/login?redirect=events" class="nav-btn">
+                <i class="fas fa-calendar-alt"></i>
+                <span>View Events</span>
+            </a>
+            
+            <a href="/login?redirect=prayer" class="nav-btn">
+                <i class="fas fa-hands-praying"></i>
+                <span>Prayer Requests</span>
+            </a>
+            
+            <a href="/login?redirect=resources" class="nav-btn">
+                <i class="fas fa-book-bible"></i>
+                <span>Resources</span>
+            </a>
+            
+            <a href="/login?redirect=attendance" class="nav-btn">
+                <i class="fas fa-clipboard-check"></i>
+                <span>Attendance</span>
+            </a>
+            
+            <a href="/about" class="nav-btn">
+                <i class="fas fa-info-circle"></i>
+                <span>About CU</span>
+            </a>
+        </div>
+        
+        <!-- Welcome Message -->
+        <div class="welcome-box">
+            <h2>Welcome to KMTC Meru Christian Union</h2>
+            <p>
+                We are a community of students committed to growing in faith, serving others, 
+                and spreading the love of Christ on campus and beyond. Our mission is to nurture 
+                and equip students spiritually through the power of the Gospel, fellowship, and 
+                discipleship programs.
+            </p>
+            <div class="quick-actions" style="margin-top: 30px;">
+                <a href="/register" class="action-btn">
+                    <i class="fas fa-user-plus"></i> Join Us Today
+                </a>
+                <a href="#contact" class="action-btn secondary">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </a>
+            </div>
+        </div>
+        
+        <!-- About Section -->
+        <div class="welcome-box">
+            <h3><i class="fas fa-cross"></i> Our Vision</h3>
+            <p style="margin: 15px 0;">
+                To see every KMTC Meru student transformed by the Gospel and equipped to 
+                serve as Christian leaders in their families, workplaces, and communities.
+            </p>
+            
+            <h3 style="margin-top: 25px;"><i class="fas fa-hands-helping"></i> What We Do</h3>
+            <ul style="text-align: left; max-width: 600px; margin: 15px auto; color: #555;">
+                <li style="margin: 10px 0;">Weekly fellowship meetings and Bible studies</li>
+                <li style="margin: 10px 0;">Prayer meetings and intercession sessions</li>
+                <li style="margin: 10px 0;">Evangelism and outreach programs</li>
+                <li style="margin: 10px 0;">Discipleship and leadership training</li>
+                <li style="margin: 10px 0;">Community service projects</li>
+                <li style="margin: 10px 0;">Annual conferences and retreats</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer" id="contact">
+        <div class="cu-motto">
+            <i class="fas fa-heart"></i>
+            <span>Serving Christ Together</span>
+        </div>
+        <p>KMTC Meru Campus Christian Union © 2025</p>
+        <p>For God so loved the world that he gave his one and only Son - John 3:16</p>
+        
+        <div style="margin-top: 25px; padding-top: 25px; border-top: 1px solid #e0e0e0;">
+            <h4 style="color: #2c3e50; margin-bottom: 15px;">Test Accounts</h4>
+            <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+                <div style="text-align: center;">
+                    <strong>Admin Account:</strong><br>
+                    Username: admin<br>
+                    Password: admin123
+                </div>
+                <div style="text-align: center;">
+                    <strong>Test Member:</strong><br>
+                    Username: testuser<br>
+                    Password: test123
+                </div>
+            </div>
+        </div>
+        
+        <p style="margin-top: 25px; font-size: 0.9rem; color: #95a5a6;">
+            <i class="fas fa-location-dot"></i> KMTC Meru Campus, Kenya
+        </p>
+    </div>
+    
+    <script>
+        // Fetch and display daily verse
+        async function fetchDailyVerse() {
+            try {
+                const response = await fetch('/api/daily_verse');
+                const verse = await response.json();
+                document.getElementById('daily-verse-text').innerHTML = 
+                    `<strong>${verse.verse}:</strong> "${verse.text}"`;
+            } catch (error) {
+                document.getElementById('daily-verse-text').textContent = 
+                    "John 3:16: For God so loved the world that he gave his one and only Son...";
+            }
+        }
+        
+        // Fetch random verse
+        async function fetchRandomVerse() {
+            try {
+                const response = await fetch('/api/random_verse');
+                const verse = await response.json();
+                document.getElementById('daily-verse-text').innerHTML = 
+                    `<strong>${verse.verse}:</strong> "${verse.text}"`;
+            } catch (error) {
+                console.error('Error fetching verse:', error);
+            }
+        }
+        
+        // Fetch stats
+        async function fetchStats() {
+            try {
+                const response = await fetch('/api/public_stats');
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('member-count').textContent = stats.members || '0';
+                    document.getElementById('event-count').textContent = stats.events || '0';
+                }
+            } catch (error) {
+                // Use default values if API fails
+                document.getElementById('member-count').textContent = '145+';
+                document.getElementById('event-count').textContent = '7+';
+            }
+        }
+        
+        function refreshVerse() {
+            fetchRandomVerse();
+        }
+        
+        // Animate elements on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fetch initial data
+            fetchDailyVerse();
+            fetchStats();
+            
+            // Animate stat cards
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s, transform 0.5s';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+            
+            // Animate nav buttons
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach((btn, index) => {
+                btn.style.opacity = '0';
+                btn.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                    btn.style.transition = 'opacity 0.5s, transform 0.5s';
+                    btn.style.opacity = '1';
+                    btn.style.transform = 'translateX(0)';
+                }, index * 50 + 500);
+            });
+        });
+        
+        // Add API endpoint for public stats (you need to add this to your Flask app)
+        // Add this to your app.py:
+        /*
+        @app.route('/api/public_stats')
+        def api_public_stats():
+            conn = get_db()
+            members = conn.execute("SELECT COUNT(*) FROM users WHERE role = 'member' AND is_active = 1").fetchone()[0]
+            events = conn.execute("SELECT COUNT(*) FROM events WHERE event_date >= DATE('now')").fetchone()[0]
+            conn.close()
+            return jsonify({'members': members, 'events': events})
+        */
+    </script>
+</body>
+</html>

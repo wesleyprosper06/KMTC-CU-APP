@@ -1,0 +1,1299 @@
+{% extends "base.html" %}
+
+{% block title %}Events - KMTC Meru Christian Union{% endblock %}
+
+{% block page_title %}Events Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .events-hero {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9)),
+                    url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        color: white;
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .events-hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .events-hero-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .events-hero h1 {
+        color: white;
+        margin-bottom: 15px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    .events-hero p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.2rem;
+        margin-bottom: 0;
+    }
+    
+    /* Event Cards Redesign */
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+    
+    .event-card-enhanced {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .event-card-enhanced:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    }
+    
+    .event-header-gradient {
+        padding: 30px;
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-800));
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .event-header-gradient::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.1) 50%,
+            rgba(255, 255, 255, 0) 100%
+        );
+        transform: rotate(30deg);
+        animation: shimmer 3s infinite linear;
+    }
+    
+    @keyframes shimmer {
+        0% { transform: translateX(-100%) rotate(30deg); }
+        100% { transform: translateX(100%) rotate(30deg); }
+    }
+    
+    .event-date-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        padding: 10px 20px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .event-type-floating {
+        position: absolute;
+        top: -15px;
+        left: 25px;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        z-index: 2;
+    }
+    
+    .type-sunday { background: #e74c3c; color: white; }
+    .type-saturday { background: #3498db; color: white; }
+    .type-weekly { background: #2ecc71; color: white; }
+    .type-special { background: #9b59b6; color: white; }
+    
+    .event-body {
+        padding: 30px;
+    }
+    
+    .event-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--gray-900);
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+    
+    .event-description {
+        color: var(--gray-600);
+        line-height: 1.6;
+        margin-bottom: 25px;
+        font-size: 1.05rem;
+    }
+    
+    .event-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+    
+    .event-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        background: var(--gray-50);
+        border-radius: 12px;
+        transition: all 0.3s;
+    }
+    
+    .event-detail-item:hover {
+        background: var(--primary-50);
+        transform: translateY(-3px);
+    }
+    
+    .event-detail-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    .event-detail-content h5 {
+        font-size: 0.9rem;
+        color: var(--gray-500);
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .event-detail-content p {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin: 0;
+    }
+    
+    .event-footer {
+        padding: 20px 30px;
+        background: var(--gray-50);
+        border-top: 1px solid var(--gray-200);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .event-status-chip {
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .status-upcoming {
+        background: rgba(46, 204, 113, 0.1);
+        color: #27ae60;
+        border: 2px solid rgba(46, 204, 113, 0.3);
+    }
+    
+    .status-ongoing {
+        background: rgba(52, 152, 219, 0.1);
+        color: #2980b9;
+        border: 2px solid rgba(52, 152, 219, 0.3);
+    }
+    
+    .status-completed {
+        background: rgba(149, 165, 166, 0.1);
+        color: #7f8c8d;
+        border: 2px solid rgba(149, 165, 166, 0.3);
+    }
+    
+    .event-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-event-action {
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+    }
+    
+    .btn-attend {
+        background: linear-gradient(135deg, var(--success), #27ae60);
+        color: white;
+    }
+    
+    .btn-attend:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(46, 204, 113, 0.2);
+    }
+    
+    .btn-details {
+        background: white;
+        color: var(--gray-700);
+        border: 2px solid var(--gray-300);
+    }
+    
+    .btn-details:hover {
+        background: var(--gray-100);
+        border-color: var(--primary-500);
+        color: var(--primary-600);
+        transform: translateY(-3px);
+    }
+    
+    /* Calendar Redesign */
+    .calendar-view-enhanced {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 50px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .calendar-header-enhanced {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--gray-200);
+    }
+    
+    .calendar-header-enhanced h2 {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin: 0;
+    }
+    
+    .calendar-nav-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-calendar-nav {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: var(--gray-100);
+        border: 2px solid var(--gray-300);
+        color: var(--gray-700);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+    
+    .btn-calendar-nav:hover {
+        background: var(--primary-500);
+        border-color: var(--primary-500);
+        color: white;
+        transform: translateY(-3px);
+    }
+    
+    .calendar-grid-enhanced {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    
+    .calendar-day-enhanced {
+        text-align: center;
+        padding: 15px 10px;
+        font-weight: 600;
+        color: var(--primary-600);
+        background: var(--primary-50);
+        border-radius: 10px;
+        font-size: 0.95rem;
+    }
+    
+    .calendar-date-enhanced {
+        text-align: center;
+        padding: 20px 10px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        position: relative;
+        font-weight: 500;
+    }
+    
+    .calendar-date-enhanced:hover {
+        background: var(--primary-50);
+        transform: scale(1.05);
+        border-color: var(--primary-300);
+    }
+    
+    .calendar-date-enhanced.event-day {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
+        color: var(--primary-700);
+        font-weight: 700;
+        border-color: var(--primary-400);
+        position: relative;
+    }
+    
+    .calendar-date-enhanced.event-day::after {
+        content: '';
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 6px;
+        height: 6px;
+        background: var(--primary-500);
+        border-radius: 50%;
+    }
+    
+    .calendar-date-enhanced.today {
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+        color: white;
+        font-weight: 700;
+        border-color: var(--primary-500);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    /* Event Form Redesign */
+    .event-form-enhanced {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        margin-bottom: 50px;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .form-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--gray-200);
+    }
+    
+    .form-header h2 {
+        margin: 0;
+        color: var(--gray-900);
+    }
+    
+    .form-grid-enhanced {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .form-group-enhanced {
+        margin-bottom: 25px;
+    }
+    
+    .form-label-enhanced {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: var(--gray-700);
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .form-control-enhanced {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid var(--gray-300);
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        background: white;
+    }
+    
+    .form-control-enhanced:focus {
+        outline: none;
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-textarea-enhanced {
+        width: 100%;
+        padding: 20px;
+        border: 2px solid var(--gray-300);
+        border-radius: 12px;
+        font-size: 1rem;
+        min-height: 150px;
+        resize: vertical;
+        transition: all 0.3s;
+        background: white;
+    }
+    
+    .form-textarea-enhanced:focus {
+        outline: none;
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn-create-enhanced {
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-800));
+        color: white;
+        padding: 18px 40px;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.3s;
+    }
+    
+    .btn-create-enhanced:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.2);
+    }
+    
+    /* Empty State */
+    .empty-state-enhanced {
+        text-align: center;
+        padding: 60px 40px;
+        color: var(--gray-500);
+        grid-column: 1 / -1;
+    }
+    
+    .empty-state-icon {
+        font-size: 5rem;
+        color: var(--gray-300);
+        margin-bottom: 20px;
+        opacity: 0.7;
+    }
+    
+    .empty-state-enhanced h3 {
+        color: var(--gray-700);
+        margin-bottom: 15px;
+        font-size: 1.8rem;
+    }
+    
+    .empty-state-enhanced p {
+        font-size: 1.1rem;
+        max-width: 400px;
+        margin: 0 auto 30px;
+    }
+    
+    @media (max-width: 768px) {
+        .events-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .calendar-grid-enhanced {
+            gap: 8px;
+        }
+        
+        .calendar-date-enhanced {
+            padding: 15px 5px;
+        }
+        
+        .event-form-enhanced {
+            padding: 25px;
+        }
+        
+        .form-grid-enhanced {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="events-container">
+    <!-- Hero Section -->
+    <div class="events-hero">
+        <div class="events-hero-content">
+            <div class="events-hero-icon">
+                <i class="fas fa-calendar-star"></i>
+            </div>
+            <h1>Events & Activities</h1>
+            <p>Stay connected with all upcoming Christian Union events, fellowships, and spiritual activities</p>
+        </div>
+    </div>
+    
+    {% if session.is_admin %}
+    <!-- Admin: Create Event Form -->
+    <div class="event-form-enhanced">
+        <div class="form-header">
+            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary-500), var(--primary-800)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
+                <i class="fas fa-calendar-plus"></i>
+            </div>
+            <h2>Schedule New Event</h2>
+        </div>
+        
+        <form id="create-event-form" method="POST" action="/create_event">
+            <div class="form-grid-enhanced">
+                <div class="form-group-enhanced">
+                    <label class="form-label-enhanced">
+                        <i class="fas fa-heading"></i> Event Title *
+                    </label>
+                    <input type="text" name="title" class="form-control-enhanced" placeholder="Sunday Fellowship Service" required>
+                </div>
+                
+                <div class="form-group-enhanced">
+                    <label class="form-label-enhanced">
+                        <i class="fas fa-tag"></i> Event Type *
+                    </label>
+                    <select name="event_type" class="form-control-enhanced" required>
+                        <option value="">Select Type</option>
+                        <option value="sunday">Sunday Service</option>
+                        <option value="saturday">Saturday Service</option>
+                        <option value="weekly">Weekly Activity</option>
+                        <option value="special">Special Event</option>
+                    </select>
+                </div>
+                
+                <div class="form-group-enhanced">
+                    <label class="form-label-enhanced">
+                        <i class="fas fa-calendar-day"></i> Date *
+                    </label>
+                    <input type="date" name="date" class="form-control-enhanced" required>
+                </div>
+                
+                <div class="form-group-enhanced">
+                    <label class="form-label-enhanced">
+                        <i class="fas fa-clock"></i> Start Time *
+                    </label>
+                    <input type="time" name="start_time" class="form-control-enhanced" required>
+                </div>
+                
+                <div class="form-group-enhanced">
+                    <label class="form-label-enhanced">
+                        <i class="fas fa-clock"></i> End Time
+                    </label>
+                    <input type="time" name="end_time" class="form-control-enhanced">
+                </div>
+                
+                <div class="form-group-enhanced">
+                    <label class="form-label-enhanced">
+                        <i class="fas fa-map-marker-alt"></i> Venue *
+                    </label>
+                    <input type="text" name="venue" class="form-control-enhanced" placeholder="KMTC Main Hall" required>
+                </div>
+                
+                <div class="form-group-enhanced">
+                    <label class="form-label-enhanced">
+                        <i class="fas fa-user-tie"></i> Speaker
+                    </label>
+                    <input type="text" name="speaker" class="form-control-enhanced" placeholder="Guest Speaker">
+                </div>
+                
+                <div class="form-group-enhanced">
+                    <label class="form-label-enhanced">
+                        <i class="fas fa-users"></i> Coordinator
+                    </label>
+                    <input type="text" name="organizer" class="form-control-enhanced" placeholder="Worship Team">
+                </div>
+            </div>
+            
+            <div class="form-group-enhanced">
+                <label class="form-label-enhanced">
+                    <i class="fas fa-align-left"></i> Description
+                </label>
+                <textarea name="description" class="form-textarea-enhanced" 
+                          placeholder="Describe the event, include themes, scriptures, or special instructions..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn-create-enhanced">
+                <i class="fas fa-calendar-plus"></i> Schedule Event
+            </button>
+        </form>
+    </div>
+    {% endif %}
+    
+    <!-- Calendar View -->
+    <div class="calendar-view-enhanced">
+        <div class="calendar-header-enhanced">
+            <h2>
+                <i class="fas fa-calendar-alt"></i>
+                <span id="current-month">March 2024</span>
+            </h2>
+            <div class="calendar-nav-buttons">
+                <button class="btn-calendar-nav" onclick="prevMonth()">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="btn-calendar-nav" onclick="nextMonth()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="calendar-grid-enhanced">
+            <div class="calendar-day-enhanced">Sun</div>
+            <div class="calendar-day-enhanced">Mon</div>
+            <div class="calendar-day-enhanced">Tue</div>
+            <div class="calendar-day-enhanced">Wed</div>
+            <div class="calendar-day-enhanced">Thu</div>
+            <div class="calendar-day-enhanced">Fri</div>
+            <div class="calendar-day-enhanced">Sat</div>
+            
+            <div id="calendar-dates" style="grid-column: span 7;"></div>
+        </div>
+        
+        <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 12px; height: 12px; background: var(--primary-500); border-radius: 50%;"></div>
+                <span style="color: var(--gray-600); font-size: 0.9rem;">Has events</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 12px; height: 12px; background: linear-gradient(135deg, var(--primary-500), var(--primary-700)); border-radius: 50%;"></div>
+                <span style="color: var(--gray-600); font-size: 0.9rem;">Today</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upcoming Events -->
+    <h2 style="color: var(--gray-900); margin-bottom: 25px; display: flex; align-items: center; gap: 15px;">
+        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--success), #27ae60); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+            <i class="fas fa-rocket"></i>
+        </div>
+        <span>Upcoming Events</span>
+        <span class="badge bg-primary" style="font-size: 1rem; padding: 8px 15px;">{{ upcoming_events|length }}</span>
+    </h2>
+    
+    <div class="events-grid" id="upcoming-events-list">
+        {% if upcoming_events %}
+            {% for event in upcoming_events %}
+            <div class="event-card-enhanced" data-date="{{ event['event_date'] }}">
+                <div class="event-type-floating 
+                    {% if event['event_type'] == 'sunday' %}type-sunday
+                    {% elif event['event_type'] == 'saturday' %}type-saturday
+                    {% elif event['event_type'] == 'weekly' %}type-weekly
+                    {% else %}type-special{% endif %}">
+                    {{ event['event_type']|replace('_', ' ')|title }}
+                </div>
+                
+                <div class="event-header-gradient">
+                    <h3 class="event-title" style="color: white; margin-bottom: 10px;">{{ event['title'] }}</h3>
+                    <div class="event-date-badge">
+                        <i class="fas fa-calendar"></i>
+                        {{ event['event_date'][5:7] }}/{{ event['event_date'][8:10] }}/{{ event['event_date'][:4] }}
+                    </div>
+                </div>
+                
+                <div class="event-body">
+                    {% if event['description'] %}
+                    <p class="event-description">{{ event['description'] }}</p>
+                    {% endif %}
+                    
+                    <div class="event-details-grid">
+                        <div class="event-detail-item">
+                            <div class="event-detail-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="event-detail-content">
+                                <h5>Time</h5>
+                                <p>{{ event['start_time'] }}{% if event['end_time'] %} - {{ event['end_time'] }}{% endif %}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="event-detail-item">
+                            <div class="event-detail-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="event-detail-content">
+                                <h5>Venue</h5>
+                                <p>{{ event['venue'] }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if event['speaker'] %}
+                        <div class="event-detail-item">
+                            <div class="event-detail-icon">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="event-detail-content">
+                                <h5>Speaker</h5>
+                                <p>{{ event['speaker'] }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if event['organizer'] %}
+                        <div class="event-detail-item">
+                            <div class="event-detail-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="event-detail-content">
+                                <h5>Coordinator</h5>
+                                <p>{{ event['organizer'] }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="event-footer">
+                    <span class="event-status-chip status-upcoming">
+                        <i class="fas fa-clock"></i> Upcoming
+                    </span>
+                    <div class="event-actions">
+                        <button class="btn-event-action btn-attend" onclick="attendEvent('{{ event['id'] }}')">
+                            <i class="fas fa-check"></i> I'll Attend
+                        </button>
+                        <button class="btn-event-action btn-details" onclick="viewEventDetails('{{ event['id'] }}')">
+                            <i class="fas fa-info-circle"></i> Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state-enhanced">
+                <div class="empty-state-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h3>No upcoming events</h3>
+                <p>Schedule events to see them here</p>
+                {% if session.is_admin %}
+                <a href="#create-event-form" class="btn btn-primary" style="margin-top: 20px;">
+                    <i class="fas fa-plus"></i> Create First Event
+                </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Events -->
+    {% if past_events %}
+    <h2 style="color: var(--gray-900); margin-bottom: 25px; display: flex; align-items: center; gap: 15px; margin-top: 60px;">
+        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--warning), #f39c12); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+            <i class="fas fa-history"></i>
+        </div>
+        <span>Recent Events</span>
+        <span class="badge bg-warning" style="font-size: 1rem; padding: 8px 15px;">{{ past_events|length }}</span>
+    </h2>
+    
+    <div class="events-grid" id="past-events-list">
+        {% for event in past_events %}
+        <div class="event-card-enhanced" data-date="{{ event['event_date'] }}">
+            <div class="event-type-floating type-special">
+                {{ event['event_type']|replace('_', ' ')|title }}
+            </div>
+            
+            <div class="event-header-gradient" style="background: linear-gradient(135deg, var(--gray-600), var(--gray-800));">
+                <h3 class="event-title" style="color: white; margin-bottom: 10px;">{{ event['title'] }}</h3>
+                <div class="event-date-badge">
+                    <i class="fas fa-calendar"></i>
+                    {{ event['event_date'][5:7] }}/{{ event['event_date'][8:10] }}/{{ event['event_date'][:4] }}
+                </div>
+            </div>
+            
+            <div class="event-body">
+                {% if event['description'] %}
+                <p class="event-description">{{ event['description'] }}</p>
+                {% endif %}
+                
+                <div class="event-details-grid">
+                    <div class="event-detail-item">
+                        <div class="event-detail-icon" style="background: linear-gradient(135deg, var(--gray-600), var(--gray-800));">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="event-detail-content">
+                            <h5>Time</h5>
+                            <p>{{ event['start_time'] }}{% if event['end_time'] %} - {{ event['end_time'] }}{% endif %}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="event-detail-item">
+                        <div class="event-detail-icon" style="background: linear-gradient(135deg, var(--gray-600), var(--gray-800));">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="event-detail-content">
+                            <h5>Venue</h5>
+                            <p>{{ event['venue'] }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="event-footer">
+                <span class="event-status-chip status-completed">
+                    <i class="fas fa-check-circle"></i> Completed
+                </span>
+                <div class="event-actions">
+                    <button class="btn-event-action btn-details" onclick="viewEventDetails('{{ event['id'] }}')">
+                        <i class="fas fa-info-circle"></i> View Details
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Event Details Modal -->
+<div class="modal-overlay" id="eventDetailsModal">
+    <div class="modal" style="max-width: 600px;">
+               <div class="modal-header">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                <h2 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-calendar-check"></i>
+                    <span id="modalEventTitle">Event Details</span>
+                </h2>
+                <button class="btn-close-modal" onclick="closeEventDetails()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="modal-body">
+            <div class="event-details-content">
+                <div id="modalEventHeader" class="event-header-gradient" style="margin-bottom: 20px; border-radius: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h3 id="modalEventTitleText" style="color: white; margin: 0 0 10px 0;"></h3>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span class="event-date-badge" style="position: relative; top: 0; right: 0;">
+                                    <i class="fas fa-calendar"></i>
+                                    <span id="modalEventDate"></span>
+                                </span>
+                                <span id="modalEventType" class="event-type-floating" 
+                                      style="position: relative; top: 0; left: 0; margin: 0;"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="modalEventDescription" class="event-description" style="margin-bottom: 25px;">
+                    <p id="modalEventDescText" style="font-size: 1.1rem; line-height: 1.6; color: var(--gray-700);"></p>
+                </div>
+                
+                <div class="event-details-grid" style="margin-bottom: 25px;">
+                    <div class="event-detail-item">
+                        <div class="event-detail-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="event-detail-content">
+                            <h5>Time</h5>
+                            <p id="modalEventTime"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="event-detail-item">
+                        <div class="event-detail-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="event-detail-content">
+                            <h5>Venue</h5>
+                            <p id="modalEventVenue"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="event-detail-item" id="modalEventSpeakerContainer">
+                        <div class="event-detail-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="event-detail-content">
+                            <h5>Speaker</h5>
+                            <p id="modalEventSpeaker"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="event-detail-item" id="modalEventOrganizerContainer">
+                        <div class="event-detail-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="event-detail-content">
+                            <h5>Coordinator</h5>
+                            <p id="modalEventOrganizer"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="modalEventStatusSection" style="margin-bottom: 25px;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-chart-bar"></i>
+                        Event Status
+                    </h4>
+                    <div id="modalEventStatus" class="event-status-chip" style="display: inline-flex; margin-bottom: 10px;">
+                        <i class="fas fa-clock"></i>
+                        <span>Loading...</span>
+                    </div>
+                    <p id="modalEventAttendance" style="color: var(--gray-600); font-size: 0.95rem;"></p>
+                </div>
+                
+                <div id="modalEventActions" style="display: none;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-calendar-check"></i>
+                        Your Response
+                    </h4>
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <button class="btn-event-action btn-attend" onclick="confirmAttendance()">
+                            <i class="fas fa-check"></i> Confirm Attendance
+                        </button>
+                        <button class="btn-event-action btn-details" onclick="maybeAttend()">
+                            <i class="fas fa-question-circle"></i> Maybe
+                        </button>
+                    </div>
+                </div>
+                
+                {% if session.is_admin %}
+                <div id="adminEventActions" style="border-top: 2px solid var(--gray-200); padding-top: 20px; margin-top: 20px;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-user-shield"></i>
+                        Admin Actions
+                    </h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn-event-action" style="background: linear-gradient(135deg, var(--info), #2980b9); color: white;" 
+                                onclick="editEvent()">
+                            <i class="fas fa-edit"></i> Edit Event
+                        </button>
+                        <button class="btn-event-action" style="background: linear-gradient(135deg, var(--danger), #c0392b); color: white;" 
+                                onclick="deleteEvent()">
+                            <i class="fas fa-trash"></i> Delete Event
+                        </button>
+                        <button class="btn-event-action btn-details" onclick="viewAttendanceList()">
+                            <i class="fas fa-list"></i> View Attendance
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Calendar functionality
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+
+function renderCalendar() {
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+    
+    document.getElementById('current-month').textContent = 
+        `${monthNames[currentMonth]} ${currentYear}`;
+    
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    const lastDay = new Date(currentYear, currentMonth + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDay = firstDay.getDay();
+    
+    const calendarDiv = document.getElementById('calendar-dates');
+    calendarDiv.innerHTML = '';
+    
+    // Add empty cells for days before the first day of month
+    for (let i = 0; i < startingDay; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'calendar-date-enhanced';
+        emptyCell.style.visibility = 'hidden';
+        calendarDiv.appendChild(emptyCell);
+    }
+    
+    // Get all event dates for highlighting
+    const eventDates = [];
+    document.querySelectorAll('.event-card-enhanced').forEach(card => {
+        const dateStr = card.getAttribute('data-date');
+        if (dateStr) {
+            eventDates.push(dateStr);
+        }
+    });
+    
+    // Add cells for each day of month
+    const today = new Date();
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateCell = document.createElement('div');
+        dateCell.className = 'calendar-date-enhanced';
+        dateCell.textContent = day;
+        
+        // Check if today
+        if (currentYear === today.getFullYear() && 
+            currentMonth === today.getMonth() && 
+            day === today.getDate()) {
+            dateCell.classList.add('today');
+        }
+        
+        // Check if has events
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        if (eventDates.includes(dateStr)) {
+            dateCell.classList.add('event-day');
+            dateCell.onclick = () => showEventsForDate(dateStr);
+        }
+        
+        calendarDiv.appendChild(dateCell);
+    }
+}
+
+function prevMonth() {
+    currentMonth--;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+    renderCalendar();
+}
+
+function nextMonth() {
+    currentMonth++;
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    renderCalendar();
+}
+
+function showEventsForDate(dateStr) {
+    const events = document.querySelectorAll('.event-card-enhanced');
+    let hasEvents = false;
+    
+    events.forEach(event => {
+        if (event.getAttribute('data-date') === dateStr) {
+            event.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            event.style.animation = 'none';
+            event.offsetHeight; // Trigger reflow
+            event.style.animation = 'pulse 0.5s';
+            hasEvents = true;
+        }
+    });
+    
+    if (!hasEvents) {
+        alert('No events scheduled for this date.');
+    }
+}
+
+// Event Details Modal Functions
+let currentEventId = null;
+
+async function viewEventDetails(eventId) {
+    currentEventId = eventId;
+    
+    try {
+        const response = await fetch(`/api/event/${eventId}`);
+        const event = await response.json();
+        
+        // Update modal content
+        document.getElementById('modalEventTitle').textContent = event.title;
+        document.getElementById('modalEventTitleText').textContent = event.title;
+        document.getElementById('modalEventDate').textContent = 
+            new Date(event.event_date).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        
+        document.getElementById('modalEventDescText').textContent = 
+            event.description || 'No description provided.';
+        
+        document.getElementById('modalEventTime').textContent = 
+            `${event.start_time}${event.end_time ? ` - ${event.end_time}` : ''}`;
+        
+        document.getElementById('modalEventVenue').textContent = event.venue;
+        
+        if (event.speaker) {
+            document.getElementById('modalEventSpeaker').textContent = event.speaker;
+            document.getElementById('modalEventSpeakerContainer').style.display = 'flex';
+        } else {
+            document.getElementById('modalEventSpeakerContainer').style.display = 'none';
+        }
+        
+        if (event.organizer) {
+            document.getElementById('modalEventOrganizer').textContent = event.organizer;
+            document.getElementById('modalEventOrganizerContainer').style.display = 'flex';
+        } else {
+            document.getElementById('modalEventOrganizerContainer').style.display = 'none';
+        }
+        
+        // Update event type badge
+        const typeBadge = document.getElementById('modalEventType');
+        typeBadge.textContent = event.event_type.replace('_', ' ').toUpperCase();
+        typeBadge.className = 'event-type-floating ';
+        
+        if (event.event_type === 'sunday') typeBadge.className += 'type-sunday';
+        else if (event.event_type === 'saturday') typeBadge.className += 'type-saturday';
+        else if (event.event_type === 'weekly') typeBadge.className += 'type-weekly';
+        else typeBadge.className += 'type-special';
+        
+        // Update status
+        const statusBadge = document.getElementById('modalEventStatus');
+        const eventDate = new Date(event.event_date);
+        const today = new Date();
+        
+        if (eventDate > today) {
+            statusBadge.className = 'event-status-chip status-upcoming';
+            statusBadge.innerHTML = '<i class="fas fa-clock"></i> Upcoming';
+        } else if (eventDate.toDateString() === today.toDateString()) {
+            statusBadge.className = 'event-status-chip status-ongoing';
+            statusBadge.innerHTML = '<i class="fas fa-play-circle"></i> Ongoing';
+        } else {
+            statusBadge.className = 'event-status-chip status-completed';
+            statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> Completed';
+        }
+        
+        // Show/hide attendance buttons
+        const eventActions = document.getElementById('modalEventActions');
+        if (eventDate > today) {
+            eventActions.style.display = 'block';
+        } else {
+            eventActions.style.display = 'none';
+        }
+        
+        // Show modal
+        document.getElementById('eventDetailsModal').style.display = 'block';
+        
+    } catch (error) {
+        console.error('Error fetching event details:', error);
+        alert('Error loading event details. Please try again.');
+    }
+}
+
+function closeEventDetails() {
+    document.getElementById('eventDetailsModal').style.display = 'none';
+    currentEventId = null;
+}
+
+async function attendEvent(eventId) {
+    if (!confirm('Confirm your attendance for this event?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/attend_event', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ event_id: eventId })
+        });
+        
+        if (response.ok) {
+            alert('Attendance confirmed! We look forward to seeing you.');
+        } else {
+            alert('Error confirming attendance. Please try again.');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error confirming attendance. Please try again.');
+    }
+}
+
+async function confirmAttendance() {
+    if (currentEventId) {
+        await attendEvent(currentEventId);
+        closeEventDetails();
+    }
+}
+
+function maybeAttend() {
+    alert('Thanks for letting us know! You can change your response later.');
+    closeEventDetails();
+}
+
+// Admin functions
+function editEvent() {
+    if (currentEventId) {
+        window.location.href = `/edit_event/${currentEventId}`;
+    }
+}
+
+function deleteEvent() {
+    if (currentEventId && confirm('Are you sure you want to delete this event? This action cannot be undone.')) {
+        fetch(`/delete_event/${currentEventId}`, {
+            method: 'DELETE'
+        }).then(response => {
+            if (response.ok) {
+                alert('Event deleted successfully.');
+                window.location.reload();
+            } else {
+                alert('Error deleting event. Please try again.');
+            }
+        }).catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting event. Please try again.');
+        });
+    }
+}
+
+function viewAttendanceList() {
+    if (currentEventId) {
+        window.location.href = `/event_attendance/${currentEventId}`;
+    }
+}
+
+// Initialize calendar on page load
+document.addEventListener('DOMContentLoaded', function() {
+    renderCalendar();
+    
+    // Close modal when clicking outside
+    document.getElementById('eventDetailsModal').onclick = function(e) {
+        if (e.target === this) {
+            closeEventDetails();
+        }
+    };
+    
+    // Form submission handling
+    const createEventForm = document.getElementById('create-event-form');
+    if (createEventForm) {
+        createEventForm.onsubmit = function(e) {
+            // Add loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scheduling...';
+            submitBtn.disabled = true;
+            
+            // Form will submit normally, state will reset on page reload
+        };
+    }
+});
+
+// Add CSS animation for pulse effect
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}
